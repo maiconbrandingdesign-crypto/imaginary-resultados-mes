@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imaginary Metalúrgica — Resultados Mês 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --orange: #FD5E00;
+  --orange2: #FF7A2E;
+  --dark: #0E0F10;
+  --dark2: #141618;
+  --dark3: #1C1F22;
+  --dark4: #242829;
+  --border: rgba(255,255,255,0.07);
+  --muted: #6B7280;
+  --text: #F0F2F5;
+  --text2: rgba(240,242,245,0.65);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  padding: 14px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(14,15,16,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-left { display: flex; align-items: center; gap: 14px; }
+.nav-sep { width: 1px; height: 28px; background: var(--border); }
+.nav-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.nav-badge {
+  background: rgba(253,94,0,0.12); border: 1px solid rgba(253,94,0,0.25);
+  color: var(--orange); font-size: 11px; letter-spacing: 0.1em; font-weight: 500;
+  padding: 5px 14px; border-radius: 20px; text-transform: uppercase;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 120px 48px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-lines {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.hero-glow {
+  position: absolute; top: -200px; right: -200px;
+  width: 700px; height: 700px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(253,94,0,0.07) 0%, transparent 65%);
+  z-index: 0;
+}
+.hero-inner { position: relative; z-index: 1; width: 100%; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  border: 1px solid rgba(253,94,0,0.3); border-radius: 3px;
+  padding: 6px 16px; margin-bottom: 32px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--orange);
+  opacity: 0; animation: rise 0.7s 0.1s ease forwards;
+}
+.dot-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: pulse 2s infinite; flex-shrink:0; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.8)} }
+
+.hero-top { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; margin-bottom: 0; }
+
+.hero-text {}
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(56px, 8vw, 100px);
+  font-weight: 900; text-transform: uppercase;
+  line-height: 0.88; letter-spacing: -0.01em;
+  margin-bottom: 24px;
+  opacity: 0; animation: rise 0.7s 0.2s ease forwards;
+}
+.hero-title .accent { color: var(--orange); }
+.hero-title .line2 { display: block; font-size: clamp(34px, 5vw, 60px); font-weight: 400; color: var(--text2); }
+
+.hero-desc {
+  font-size: 17px; font-weight: 300; color: var(--text2);
+  max-width: 520px; margin-bottom: 0; line-height: 1.75;
+  opacity: 0; animation: rise 0.7s 0.3s ease forwards;
+}
+.hero-desc strong { color: var(--orange); font-weight: 600; }
+
+/* HERO DASHBOARD */
+.hero-dashboard {
+  opacity: 0; animation: rise 0.7s 0.35s ease forwards;
+}
+.dash-mini-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  margin-bottom: 2px;
+}
+.dash-kpi {
+  background: var(--dark3); padding: 20px 22px;
+  position: relative; overflow: hidden;
+  border-top: 2px solid var(--dark4);
+  transition: border-color 0.3s;
+  cursor: default;
+}
+.dash-kpi:hover { border-top-color: var(--orange); }
+.dash-kpi-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(32px, 4vw, 48px); font-weight: 800;
+  color: var(--orange); line-height: 1; letter-spacing: -0.02em;
+}
+.dash-kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+.dash-kpi-sub { font-size: 11px; color: rgba(253,94,0,0.55); margin-top: 2px; }
+
+.dash-chart-wrap {
+  background: var(--dark3); padding: 20px 22px;
+}
+.dash-chart-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+}
+.dash-chart-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.dash-chart-legend { display: flex; gap: 14px; }
+.dash-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.dash-legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+.dash-bottom-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 2px;
+}
+.dash-stat-mini {
+  background: var(--dark4); padding: 14px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.dash-stat-mini-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.dash-stat-mini-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 700; color: var(--text);
+}
+.dash-stat-mini-val.g { color: #34D399; }
+
+@keyframes rise {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* SECTION BASE */
+section { padding: 96px 48px; }
+.s-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--orange);
+  display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+}
+.s-eyebrow::before { content:''; display:block; width:32px; height:1px; background:var(--orange); }
+.s-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(40px, 5.5vw, 68px);
+  font-weight: 800; text-transform: uppercase;
+  line-height: 0.9; letter-spacing: -0.01em;
+  margin-bottom: 56px;
+}
+.s-title em { color: var(--orange); font-style: normal; }
+
+/* CONTEXTO */
+.ctx-section { background: var(--dark2); }
+.ctx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+.ctx-text p { font-size: 16px; color: var(--text2); line-height: 1.8; margin-bottom: 20px; }
+.ctx-text strong { color: var(--text); font-weight: 600; }
+.ctx-callout {
+  border-left: 3px solid var(--orange);
+  padding: 20px 24px; background: rgba(253,94,0,0.05);
+  border-radius: 0 8px 8px 0; margin-top: 32px;
+}
+.ctx-callout p { font-size: 15px; color: var(--text2); margin: 0; line-height: 1.7; }
+.ctx-callout strong { color: var(--orange); }
+
+.ctx-stats { display: flex; flex-direction: column; gap: 2px; }
+.ctx-stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--dark3); padding: 20px 24px; transition: background 0.2s;
+}
+.ctx-stat-row:hover { background: var(--dark4); }
+.ctx-stat-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.ctx-stat-val { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+.ctx-stat-val.pos { color: var(--orange); }
+.ctx-stat-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; padding: 3px 10px; border-radius: 3px; text-transform: uppercase; }
+.badge-parado { background: rgba(100,100,100,0.15); color: var(--muted); border: 1px solid rgba(100,100,100,0.2); }
+.badge-ativo  { background: rgba(253,94,0,0.12); color: var(--orange); border: 1px solid rgba(253,94,0,0.2); }
+
+/* NUMEROS */
+.nums-section { background: var(--dark); }
+.nums-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.num-card {
+  background: var(--dark3); padding: 40px 32px;
+  position: relative; overflow: hidden; cursor: default; transition: transform 0.3s;
+}
+.num-card:hover { transform: translateY(-3px); }
+.num-accent { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.num-card:nth-child(1) .num-accent { background: var(--orange); }
+.num-card:nth-child(2) .num-accent { background: #3B82F6; }
+.num-card:nth-child(3) .num-accent { background: #10B981; }
+.num-card:nth-child(4) .num-accent { background: #8B5CF6; }
+.num-card:nth-child(5) .num-accent { background: #F59E0B; }
+.num-card:nth-child(6) .num-accent { background: #EC4899; }
+.num-big {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(52px, 5vw, 72px); font-weight: 800;
+  line-height: 1; letter-spacing: -0.02em; margin-bottom: 8px;
+}
+.num-card:nth-child(1) .num-big { color: var(--orange); }
+.num-card:nth-child(2) .num-big { color: #60A5FA; }
+.num-card:nth-child(3) .num-big { color: #34D399; }
+.num-card:nth-child(4) .num-big { color: #A78BFA; }
+.num-card:nth-child(5) .num-big { color: #FCD34D; }
+.num-card:nth-child(6) .num-big { color: #F472B6; }
+.num-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+.num-desc { font-size: 14px; color: var(--text2); line-height: 1.6; }
+.num-bg-text {
+  position: absolute; bottom: -10px; right: 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 120px; font-weight: 900; opacity: 0.03; letter-spacing: -0.05em;
+  color: var(--text); pointer-events: none; line-height: 1;
+}
+
+/* CONTEUDO */
+.content-section { background: var(--dark2); }
+.content-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.content-pillar {
+  display: flex; align-items: flex-start; gap: 20px;
+  padding: 24px 0; border-bottom: 1px solid var(--border);
+}
+.content-pillar:last-child { border-bottom: none; }
+.pillar-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 48px; font-weight: 900; color: rgba(253,94,0,0.15);
+  line-height: 1; min-width: 56px;
+}
+.pillar-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.pillar-desc { font-size: 14px; color: var(--text2); line-height: 1.65; }
+
+.content-right { display: flex; flex-direction: column; gap: 2px; }
+.top-post {
+  background: var(--dark3); padding: 24px;
+  display: flex; align-items: center; gap: 20px;
+  transition: background 0.2s;
+}
+.top-post:hover { background: var(--dark4); }
+.post-rank {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 48px; font-weight: 900; color: rgba(253,94,0,0.12);
+  min-width: 48px; line-height: 1;
+}
+.post-info { flex: 1; }
+.post-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.post-type { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.post-views {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px; font-weight: 700; color: var(--orange); text-align: right;
+}
+.post-views span { display: block; font-size: 10px; color: var(--muted); font-family: 'Barlow', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* CRESCIMENTO */
+.growth-section { background: var(--dark); }
+.growth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.growth-bar-wrap { margin-bottom: 20px; }
+.growth-bar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.growth-bar-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.growth-bar-val { font-size: 14px; font-weight: 600; color: var(--text); }
+.growth-bar-track { height: 8px; background: var(--dark3); border-radius: 4px; overflow: hidden; }
+.growth-bar-fill { height: 100%; border-radius: 4px; transition: width 1.5s ease; }
+.fill-orange { background: var(--orange); }
+.fill-blue   { background: #3B82F6; }
+.fill-green  { background: #10B981; }
+.fill-purple { background: #8B5CF6; }
+
+.growth-right {}
+.growth-big-stat { margin-bottom: 40px; }
+.growth-big-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 8px; }
+.growth-big-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(56px, 7vw, 96px); font-weight: 900;
+  color: var(--orange); line-height: 1; letter-spacing: -0.02em;
+}
+.growth-big-sub { font-size: 14px; color: var(--text2); margin-top: 8px; line-height: 1.6; }
+.growth-insights { display: flex; flex-direction: column; gap: 16px; }
+.g-insight { display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: var(--dark3); }
+.g-insight-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.g-insight-text { font-size: 14px; color: var(--text2); line-height: 1.5; }
+
+/* ESTRATEGIA */
+.strat-section { background: var(--dark2); }
+.strat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.strat-card { background: var(--dark); padding: 36px 28px; transition: background 0.2s; }
+.strat-card:hover { background: var(--dark3); }
+.strat-icon { font-size: 36px; margin-bottom: 20px; }
+.strat-title { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 12px; color: var(--text); }
+.strat-body { font-size: 14px; color: var(--text2); line-height: 1.7; }
+.strat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.strat-tag {
+  font-size: 11px; padding: 3px 10px; border-radius: 3px;
+  text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500;
+  background: rgba(253,94,0,0.08); color: rgba(253,94,0,0.7);
+  border: 1px solid rgba(253,94,0,0.12);
+}
+
+/* PROXIMO */
+.next-section { background: var(--dark); }
+.next-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+.next-card { padding: 36px 32px; background: var(--dark3); display: flex; align-items: flex-start; gap: 20px; transition: background 0.2s; }
+.next-card:hover { background: var(--dark4); }
+.next-num { font-family: 'Barlow Condensed', sans-serif; font-size: 64px; font-weight: 900; color: rgba(253,94,0,0.1); line-height: 1; min-width: 60px; }
+.next-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.next-body { font-size: 14px; color: var(--text2); line-height: 1.65; }
+
+/* CTA */
+.cta-section { background: var(--dark2); padding: 120px 48px; text-align: center; position: relative; overflow: hidden; }
+.cta-section::before {
+  content: 'RESULTADOS'; position: absolute;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 200px; font-weight: 900; letter-spacing: -0.03em;
+  color: rgba(253,94,0,0.03); top: 50%; left: 50%;
+  transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+}
+.cta-inner { position: relative; z-index: 1; }
+.cta-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--orange); margin-bottom: 20px; }
+.cta-title { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(48px, 6vw, 80px); font-weight: 900; text-transform: uppercase; line-height: 0.9; margin-bottom: 24px; }
+.cta-sub { font-size: 17px; color: var(--text2); max-width: 500px; margin: 0 auto 40px; line-height: 1.7; }
+.cta-btn {
+  display: inline-block; background: var(--orange); color: #fff;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; padding: 16px 40px;
+  text-decoration: none; border-radius: 3px; transition: background 0.2s, transform 0.2s;
+}
+.cta-btn:hover { background: var(--orange2); transform: translateY(-2px); }
+
+/* FOOTER */
+footer {
+  background: var(--dark); border-top: 1px solid var(--border);
+  padding: 32px 48px; display: flex; align-items: center; justify-content: space-between;
+}
+footer p { font-size: 12px; color: var(--muted); }
+
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  nav { padding: 14px 24px; }
+  section { padding: 64px 24px; }
+  .hero { padding: 100px 24px 64px; }
+  .hero-top { grid-template-columns: 1fr; gap: 40px; }
+  .dash-mini-grid { grid-template-columns: 1fr 1fr; }
+  .ctx-grid, .content-layout, .growth-grid, .nums-grid { grid-template-columns: 1fr; }
+  .strat-grid { grid-template-columns: 1fr; }
+  .next-grid { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 12px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <span class="nav-label">Imaginary Metalúrgica</span>
+    <div class="nav-sep"></div>
+    <span class="nav-label">Relatório Instagram · Mês 1</span>
+  </div>
+  <div class="nav-badge">6 mai → 6 jun 2026</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-lines"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <div class="dot-pulse"></div>
+      Primeiro mês · Instagram orgânico · 2026
+    </div>
+    <div class="hero-top">
+      <div class="hero-text">
+        <h1 class="hero-title">
+          Mês 1.<br>
+          <span class="accent">7,2 mil</span>
+          <span class="line2">visualizações do zero.</span>
+        </h1>
+        <p class="hero-desc">
+          Perfil <strong>paralisado há mais de 1 ano</strong>, reativado com estratégia de conteúdo orgânico. Em 30 dias, os números provam que o trabalho está sendo feito com qualidade — sem nenhum centavo investido em anúncios.
+        </p>
+      </div>
+
+      <!-- MINI DASHBOARD -->
+      <div class="hero-dashboard">
+        <div class="dash-mini-grid">
+          <div class="dash-kpi">
+            <div class="dash-kpi-val">7.244</div>
+            <div class="dash-kpi-label">Visualizações totais</div>
+            <div class="dash-kpi-sub">↑ do zero absoluto</div>
+          </div>
+          <div class="dash-kpi">
+            <div class="dash-kpi-val">925</div>
+            <div class="dash-kpi-label">Contas alcançadas</div>
+            <div class="dash-kpi-sub">38,3% novos perfis</div>
+          </div>
+        </div>
+
+        <div class="dash-chart-wrap">
+          <div class="dash-chart-header">
+            <span class="dash-chart-title">Views por formato de conteúdo</span>
+            <div class="dash-chart-legend">
+              <span class="dash-legend-item"><span class="dash-legend-dot" style="background:#FD5E00"></span>Posts</span>
+              <span class="dash-legend-item"><span class="dash-legend-dot" style="background:#60A5FA"></span>Reels</span>
+            </div>
+          </div>
+          <div style="position:relative;height:130px;">
+            <canvas id="heroChart" role="img" aria-label="Gráfico de views: Posts 2900, Reels 2100">Posts: 2.900 views. Reels: 2.100 views.</canvas>
+          </div>
+        </div>
+
+        <div class="dash-bottom-row">
+          <div class="dash-stat-mini">
+            <span class="dash-stat-mini-label">Posts</span>
+            <span class="dash-stat-mini-val">2,9K</span>
+          </div>
+          <div class="dash-stat-mini">
+            <span class="dash-stat-mini-label">Reels</span>
+            <span class="dash-stat-mini-val">2,1K</span>
+          </div>
+          <div class="dash-stat-mini">
+            <span class="dash-stat-mini-label">Seguidores</span>
+            <span class="dash-stat-mini-val g">+14</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTEXTO -->
+<section class="ctx-section">
+  <div class="s-eyebrow reveal">Ponto de partida</div>
+  <h2 class="s-title reveal">De onde <em>partimos.</em></h2>
+  <div class="ctx-grid">
+    <div class="ctx-text reveal">
+      <p>
+        O perfil no Instagram estava <strong>completamente parado há mais de 1 ano</strong>. Sem publicações regulares, sem estratégia de conteúdo, sem presença digital ativa. Um potencial enorme completamente inexplorado.
+      </p>
+      <p>
+        A partir do dia <strong>6 de maio de 2026</strong>, assumimos o perfil e iniciamos a construção de uma presença digital consistente — identidade visual forte, copywriting técnico e estratégia de conteúdo voltada para o público industrial B2B.
+      </p>
+      <p>
+        O desafio era real: reativar um perfil sem histórico recente de engajamento e fazer o algoritmo voltar a entregar o conteúdo. O resultado de 30 dias mostra que a execução foi certeira.
+      </p>
+      <div class="ctx-callout">
+        <p>
+          <strong>100% orgânico.</strong> Todo resultado apresentado aqui foi conquistado sem nenhum investimento em tráfego pago — apenas conteúdo estratégico, bem produzido e bem distribuído.
+        </p>
+      </div>
+    </div>
+    <div class="ctx-stats reveal">
+      <div class="ctx-stat-row">
+        <span class="ctx-stat-label">Seguidores no início</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="ctx-stat-val">~529</span>
+          <span class="ctx-stat-badge badge-parado">Inativo</span>
+        </div>
+      </div>
+      <div class="ctx-stat-row">
+        <span class="ctx-stat-label">Seguidores hoje</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="ctx-stat-val pos">537</span>
+          <span class="ctx-stat-badge badge-ativo">Crescendo</span>
+        </div>
+      </div>
+      <div class="ctx-stat-row">
+        <span class="ctx-stat-label">Conteúdos publicados (Posts + Reels)</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="ctx-stat-val pos">8</span>
+          <span class="ctx-stat-badge badge-ativo">Estratégico</span>
+        </div>
+      </div>
+      <div class="ctx-stat-row">
+        <span class="ctx-stat-label">Visitas ao perfil</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="ctx-stat-val pos">114</span>
+          <span class="ctx-stat-badge badge-ativo">Novo</span>
+        </div>
+      </div>
+      <div class="ctx-stat-row">
+        <span class="ctx-stat-label">Interações totais</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="ctx-stat-val pos">272</span>
+          <span class="ctx-stat-badge badge-ativo">Posts + Reels</span>
+        </div>
+      </div>
+      <div class="ctx-stat-row">
+        <span class="ctx-stat-label">Período analisado</span>
+        <div>
+          <span class="ctx-stat-val" style="font-size:18px;color:var(--text2);">6 mai → 6 jun 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMEROS -->
+<section class="nums-section">
+  <div class="s-eyebrow reveal">Métricas</div>
+  <h2 class="s-title reveal">Os <em>números</em><br>do primeiro mês.</h2>
+  <div class="nums-grid">
+    <div class="num-card reveal">
+      <div class="num-accent"></div>
+      <div class="num-big">7.244</div>
+      <div class="num-label">Visualizações totais</div>
+      <div class="num-desc">Total de visualizações em todos os conteúdos publicados. Resultado expressivo para um perfil reativado do zero, sem histórico recente de engajamento.</div>
+      <div class="num-bg-text">7K</div>
+    </div>
+    <div class="num-card reveal">
+      <div class="num-accent"></div>
+      <div class="num-big">925</div>
+      <div class="num-label">Contas alcançadas</div>
+      <div class="num-desc">Perfis únicos que visualizaram algum conteúdo. 38,3% eram pessoas fora da base de seguidores — o conteúdo extrapolou a audiência existente.</div>
+      <div class="num-bg-text">925</div>
+    </div>
+    <div class="num-card reveal">
+      <div class="num-accent"></div>
+      <div class="num-big">272</div>
+      <div class="num-label">Interações (posts + reels)</div>
+      <div class="num-desc">138 interações em posts e 134 em Reels — curtidas, comentários e compartilhamentos. Engajamento consistente nos dois formatos principais.</div>
+      <div class="num-bg-text">272</div>
+    </div>
+    <div class="num-card reveal">
+      <div class="num-accent"></div>
+      <div class="num-big">1,3K</div>
+      <div class="num-label">Views — top #1</div>
+      <div class="num-desc">"Visita Técnica em Campo" foi o conteúdo mais visualizado do período, com amplo alcance orgânico — provando que mostrar a operação real funciona.</div>
+      <div class="num-bg-text">1K</div>
+    </div>
+    <div class="num-card reveal">
+      <div class="num-accent"></div>
+      <div class="num-big">2,9K</div>
+      <div class="num-label">Views via posts</div>
+      <div class="num-desc">Posts com design consistente, copy estratégica e diagramação profissional — gerando quase 3 mil visualizações no formato estático.</div>
+      <div class="num-bg-text">2K</div>
+    </div>
+    <div class="num-card reveal">
+      <div class="num-accent"></div>
+      <div class="num-big">2,1K</div>
+      <div class="num-label">Views via Reels</div>
+      <div class="num-desc">Reels editados com acabamento profissional acumularam 2,1 mil views — formato com maior potencial de escala orgânica nos próximos meses.</div>
+      <div class="num-bg-text">2K</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTEÚDO -->
+<section class="content-section">
+  <div class="s-eyebrow reveal">Conteúdo</div>
+  <h2 class="s-title reveal">O que foi <em>produzido.</em></h2>
+  <div class="content-layout">
+    <div class="content-left reveal">
+      <div class="content-pillar">
+        <div class="pillar-num">01</div>
+        <div>
+          <div class="pillar-title">Design visual com identidade forte</div>
+          <div class="pillar-desc">Cada peça produzida seguiu o manual de identidade visual — paleta, tipografia e composição alinhados à marca. Conteúdo que gera reconhecimento imediato no feed.</div>
+        </div>
+      </div>
+      <div class="content-pillar">
+        <div class="pillar-num">02</div>
+        <div>
+          <div class="pillar-title">Copywriting técnico e persuasivo</div>
+          <div class="pillar-desc">Textos construídos para o tomador de decisão industrial. Linguagem que combina autoridade técnica com clareza comercial — sem jargões desnecessários.</div>
+        </div>
+      </div>
+      <div class="content-pillar">
+        <div class="pillar-num">03</div>
+        <div>
+          <div class="pillar-title">Edição de vídeo com acabamento profissional</div>
+          <div class="pillar-desc">Reels editados com cortes dinâmicos, legendas e trilhas — padrão de produção compatível com marcas de grande porte do setor industrial.</div>
+        </div>
+      </div>
+      <div class="content-pillar">
+        <div class="pillar-num">04</div>
+        <div>
+          <div class="pillar-title">Estratégia de conteúdo B2B</div>
+          <div class="pillar-desc">Pilares definidos: prova social, autoridade técnica, bastidores e apresentação de serviços. Cada post cumpre um papel no funil de relacionamento com o cliente industrial.</div>
+        </div>
+      </div>
+    </div>
+    <div class="content-right reveal">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);padding:0 0 12px 0;">Top conteúdos por visualizações</div>
+      <div class="top-post">
+        <div class="post-rank">1</div>
+        <div class="post-info">
+          <div class="post-title">Visita Técnica em Campo</div>
+          <div class="post-type">Reel · Simões Filho / Camaçari</div>
+        </div>
+        <div class="post-views">1,3K<span>views</span></div>
+      </div>
+      <div class="top-post">
+        <div class="post-rank">2</div>
+        <div class="post-info">
+          <div class="post-title">5 anos construindo — 17 anos na indústria</div>
+          <div class="post-type">Post estático · Institucional</div>
+        </div>
+        <div class="post-views">1,1K<span>views</span></div>
+      </div>
+      <div class="top-post">
+        <div class="post-rank">3</div>
+        <div class="post-info">
+          <div class="post-title">Uma solda mal executada pode parar uma operação</div>
+          <div class="post-type">Reel · Educativo</div>
+        </div>
+        <div class="post-views">767<span>views</span></div>
+      </div>
+      <div class="top-post">
+        <div class="post-rank">4</div>
+        <div class="post-info">
+          <div class="post-title">Uma trinca quase nunca começa grande</div>
+          <div class="post-type">Carrossel · Autoridade técnica</div>
+        </div>
+        <div class="post-views">545<span>views</span></div>
+      </div>
+      <div style="margin-top:24px;padding:20px 24px;background:var(--dark);border-left:3px solid var(--orange);">
+        <p style="font-size:13px;color:var(--text2);line-height:1.65;">
+          Os 4 conteúdos de melhor performance têm algo em comum: mostram a <strong style="color:var(--text)">operação em ação</strong> — no campo, na história ou na expertise técnica. O público B2B responde a prova real.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CRESCIMENTO -->
+<section class="growth-section">
+  <div class="s-eyebrow reveal">Distribuição</div>
+  <h2 class="s-title reveal">Como o alcance<br><em>se distribui.</em></h2>
+  <div class="growth-grid">
+    <div class="reveal">
+      <div class="growth-bar-wrap">
+        <div class="growth-bar-header">
+          <span class="growth-bar-label">Posts</span>
+          <span class="growth-bar-val">2.900 views</span>
+        </div>
+        <div class="growth-bar-track">
+          <div class="growth-bar-fill fill-orange" style="width:58%"></div>
+        </div>
+      </div>
+      <div class="growth-bar-wrap">
+        <div class="growth-bar-header">
+          <span class="growth-bar-label">Reels</span>
+          <span class="growth-bar-val">2.100 views</span>
+        </div>
+        <div class="growth-bar-track">
+          <div class="growth-bar-fill fill-blue" style="width:42%"></div>
+        </div>
+      </div>
+      <div class="growth-bar-wrap" style="margin-top:32px;">
+        <div class="growth-bar-header">
+          <span class="growth-bar-label">Interações · Posts</span>
+          <span class="growth-bar-val">138 interações</span>
+        </div>
+        <div class="growth-bar-track">
+          <div class="growth-bar-fill fill-orange" style="width:51%"></div>
+        </div>
+      </div>
+      <div class="growth-bar-wrap">
+        <div class="growth-bar-header">
+          <span class="growth-bar-label">Interações · Reels</span>
+          <span class="growth-bar-val">134 interações</span>
+        </div>
+        <div class="growth-bar-track">
+          <div class="growth-bar-fill fill-blue" style="width:49%"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:32px;position:relative;height:180px;">
+        <canvas id="donutChart" role="img" aria-label="Distribuição de views: Posts 58%, Reels 42%">Posts: 58% das views. Reels: 42% das views.</canvas>
+      </div>
+    </div>
+    <div class="growth-right reveal">
+      <div class="growth-big-stat">
+        <div class="growth-big-label">Audiência externa alcançada</div>
+        <div class="growth-big-val">38,3%</div>
+        <div class="growth-big-sub">Das contas alcançadas <strong style="color:var(--text)">não eram seguidores</strong>. O conteúdo chegou até novos potenciais clientes de forma completamente orgânica.</div>
+      </div>
+      <div class="growth-insights">
+        <div class="g-insight">
+          <div class="g-insight-dot" style="background:var(--orange)"></div>
+          <div class="g-insight-text">Posts e Reels com distribuição quase equilibrada — os dois formatos funcionam bem juntos na estratégia.</div>
+        </div>
+        <div class="g-insight">
+          <div class="g-insight-dot" style="background:#3B82F6"></div>
+          <div class="g-insight-text">114 visitas ao perfil: potenciais clientes pesquisando a empresa depois de ver o conteúdo.</div>
+        </div>
+        <div class="g-insight">
+          <div class="g-insight-dot" style="background:#10B981"></div>
+          <div class="g-insight-text">+1,5% de crescimento em seguidores em um perfil que estava parado por mais de um ano.</div>
+        </div>
+        <div class="g-insight">
+          <div class="g-insight-dot" style="background:#8B5CF6"></div>
+          <div class="g-insight-text">Reels em aceleração — o formato com maior potencial de expansão orgânica no próximo ciclo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESTRATÉGIA -->
+<section class="strat-section">
+  <div class="s-eyebrow reveal">Metodologia</div>
+  <h2 class="s-title reveal">Como o trabalho<br><em>é feito.</em></h2>
+  <div class="strat-grid">
+    <div class="strat-card reveal">
+      <div class="strat-icon">🎬</div>
+      <div class="strat-title">Produção de vídeo</div>
+      <div class="strat-body">Captação e edição de Reels com acabamento profissional. Cortes precisos, legendas animadas, trilha sonora e motion que valorizam o trabalho no campo e transmitem autoridade.</div>
+      <div class="strat-tags"><span class="strat-tag">Reels</span><span class="strat-tag">Edição</span><span class="strat-tag">Motion</span></div>
+    </div>
+    <div class="strat-card reveal">
+      <div class="strat-icon">✏️</div>
+      <div class="strat-title">Design & Diagramação</div>
+      <div class="strat-body">Peças gráficas alinhadas à identidade visual da marca. Grid, tipografia, cor e hierarquia informacional bem estruturados — o design é comunicação estratégica, não decoração.</div>
+      <div class="strat-tags"><span class="strat-tag">Carrossel</span><span class="strat-tag">Feed</span><span class="strat-tag">Identidade</span></div>
+    </div>
+    <div class="strat-card reveal">
+      <div class="strat-icon">📝</div>
+      <div class="strat-title">Copy & Estratégia</div>
+      <div class="strat-body">Textos construídos para o tomador de decisão industrial. Cada legenda tem uma intenção: gerar identificação, demonstrar competência técnica ou levar o cliente ao próximo passo.</div>
+      <div class="strat-tags"><span class="strat-tag">Copywriting</span><span class="strat-tag">CTA</span><span class="strat-tag">B2B</span></div>
+    </div>
+    <div class="strat-card reveal">
+      <div class="strat-icon">📊</div>
+      <div class="strat-title">Análise de dados</div>
+      <div class="strat-body">Monitoramento contínuo dos insights. O que performa, o que não performa — ajustes táticos a cada ciclo de publicação para otimizar alcance e engajamento constantemente.</div>
+      <div class="strat-tags"><span class="strat-tag">Insights</span><span class="strat-tag">Otimização</span><span class="strat-tag">KPIs</span></div>
+    </div>
+    <div class="strat-card reveal">
+      <div class="strat-icon">🏭</div>
+      <div class="strat-title">Conteúdo de campo</div>
+      <div class="strat-body">Conteúdo gerado diretamente das operações — visitas técnicas, execuções e equipe em ação. Prova real que o público industrial valoriza e que o algoritmo prioriza.</div>
+      <div class="strat-tags"><span class="strat-tag">Bastidores</span><span class="strat-tag">Prova social</span><span class="strat-tag">Autoridade</span></div>
+    </div>
+    <div class="strat-card reveal">
+      <div class="strat-icon">🎯</div>
+      <div class="strat-title">Pilares de conteúdo</div>
+      <div class="strat-body">Estratégia em pilares: autoridade técnica, bastidores da operação, institucional e educativo. Variedade que mantém o feed vivo e relevante para diferentes momentos do cliente.</div>
+      <div class="strat-tags"><span class="strat-tag">Planejamento</span><span class="strat-tag">Calendário</span><span class="strat-tag">Funil</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRÓXIMOS PASSOS -->
+<section class="next-section">
+  <div class="s-eyebrow reveal">Próximos passos</div>
+  <h2 class="s-title reveal">O que vem<br><em>a seguir.</em></h2>
+  <div class="next-grid">
+    <div class="next-card reveal">
+      <div class="next-num">01</div>
+      <div>
+        <div class="next-title">Escalar Reels para ampliar alcance</div>
+        <div class="next-body">O formato Reels ainda tem muito espaço para crescer. Aumentar a frequência e qualidade dos vídeos curtos pode multiplicar o alcance orgânico nos próximos 60 dias.</div>
+      </div>
+    </div>
+    <div class="next-card reveal">
+      <div class="next-num">02</div>
+      <div>
+        <div class="next-title">Ativar tráfego pago com Meta Ads</div>
+        <div class="next-body">Com a base de conteúdo validada organicamente, o próximo passo natural é amplificar os posts de melhor performance com investimento em anúncios.</div>
+      </div>
+    </div>
+    <div class="next-card reveal">
+      <div class="next-num">03</div>
+      <div>
+        <div class="next-title">Converter tráfego em leads</div>
+        <div class="next-body">Apenas 2 cliques no link da bio em 30 dias. A próxima fase inclui CTA mais diretos e estratégia de conversão — transformando audiência em contatos comerciais reais.</div>
+      </div>
+    </div>
+    <div class="next-card reveal">
+      <div class="next-num">04</div>
+      <div>
+        <div class="next-title">Construir autoridade contínua</div>
+        <div class="next-body">Com a cadência estabelecida no mês 1 — 8 conteúdos que geraram 7,2 mil views — o mês 2 consolida a presença, aprofunda os pilares de autoridade técnica e expande o reconhecimento da marca no segmento.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner reveal">
+    <div class="cta-eyebrow">Resultado comprovado</div>
+    <h2 class="cta-title">Um mês.<br>7.244 visualizações.</h2>
+    <p class="cta-sub">Com estratégia, consistência e conteúdo de qualidade — transformamos um perfil parado em uma presença digital ativa e crescente. Isso é só o começo.</p>
+    <a href="https://www.instagram.com/imaginary.metalurgica" target="_blank" class="cta-btn">Ver o perfil no Instagram →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Imaginary Metalúrgica · @imaginary.metalurgica</p>
+  <p>Relatório de resultados · Mês 1 · 6 mai → 6 jun 2026 · Orgânico</p>
+  <p>imaginarymetalurgica.com.br</p>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+document.querySelectorAll('.growth-bar-fill').forEach(bar => {
+  const w = bar.style.width;
+  bar.style.width = '0';
+  const io = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { setTimeout(() => { bar.style.width = w; }, 200); io.disconnect(); }
+  }, { threshold: 0.3 });
+  io.observe(bar);
+});
+
+// Hero bar chart
+new Chart(document.getElementById('heroChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Posts', 'Reels'],
+    datasets: [{
+      data: [2900, 2100],
+      backgroundColor: ['#FD5E00', '#3B82F6'],
+      borderWidth: 0,
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ' ' + ctx.parsed.y.toLocaleString('pt-BR') + ' views' }
+    }},
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#6B7280', font: { size: 11 } }, border: { display: false } },
+      y: { display: false, grid: { display: false } }
+    }
+  }
+});
+
+// Donut chart
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Posts', 'Reels'],
+    datasets: [{
+      data: [2900, 2100],
+      backgroundColor: ['#FD5E00', '#3B82F6'],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.parsed.toLocaleString('pt-BR') + ' views' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
